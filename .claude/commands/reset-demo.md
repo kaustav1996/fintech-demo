@@ -1,6 +1,6 @@
 ---
 description: Reset this demo repo to its pristine pre-demo baseline
-allowed-tools: Bash(git status:*), Bash(git reset:*), Bash(git clean:*), Bash(git stash:*), Bash(git log:*), Bash(git branch:*), Bash(git tag:*), Bash(rm -rf .pytest_cache), Bash(find . -name __pycache__*), Bash(rtk proxy python -m pytest*), Bash(grep:*)
+allowed-tools: Bash(git status:*), Bash(git reset:*), Bash(git clean:*), Bash(git stash:*), Bash(git log:*), Bash(git branch:*), Bash(git tag:*), Bash(rm -rf .pytest_cache payments/__pycache__ tests/__pycache__), Bash(rtk proxy python -m pytest*), Bash(grep:*)
 ---
 
 Reset the FinPay demo repo to the `demo-baseline` tag so the interview
@@ -38,8 +38,13 @@ Do this:
 
 4. Clear Python caches so the demo starts cold. Do this with explicit
    removals, NOT `git clean -fdX`:
-   `rm -rf .pytest_cache`
-   `find . -name __pycache__ -type d -prune -exec rm -rf {} +`
+   `rm -rf .pytest_cache payments/__pycache__ tests/__pycache__`
+
+   Paths are listed explicitly rather than using
+   `find . -name __pycache__ -exec ...`: rtk intercepts `find` and
+   rejects `-exec`/compound predicates, so the find form fails here.
+   If a new package dir is added to the repo, add its `__pycache__`
+   to this line.
 
    Why not `-X`: it deletes every git-ignored file, which includes
    `.claude/settings.local.json` (your local permission grants).
