@@ -1,0 +1,21 @@
+=== PagerDuty INC-4471 | SEV2 | payments-api | 2026-08-17 03:12 UTC ===
+Alert: RefundExceedsBalanceError rate > 50/min on POST /v1/refunds
+Impact: Support reports customers unable to cancel subscriptions and
+receive full refunds. Affects full refunds only; partial refunds OK.
+First seen after release 1.4.2 (fee proration change shipped 08-16).
+
+--- sample application log -------------------------------------------
+2026-08-17T03:11:58Z ERROR payments.api refund_failed
+  payment_id=pay_7041cd7aa5d8415c customer=cus_88213 amount_cents=129900
+Traceback (most recent call last):
+  File "app/api/refunds.py", line 41, in post_refund
+    refund = service.refund(payment_id, body.amount_cents, body.reason)
+  File "payments/service.py", line 102, in refund
+    raise RefundExceedsBalanceError(
+payments.errors.RefundExceedsBalanceError: refund of 129900c exceeds
+refundable balance of 126103c on pay_7041cd7aa5d8415c
+
+--- notes from on-call -----------------------------------------------
+* Payment was captured for exactly 129900c ($1,299.00), no prior refunds.
+* Gap between requested and "available" = 3797c = exactly the card fee.
+* Suspicion: refundable balance calculation, but not confirmed.
