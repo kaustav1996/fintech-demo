@@ -1,3 +1,6 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Local Claude Code settings — must survive /reset-demo
+.claude/settings.local.json
