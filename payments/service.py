@@ -97,10 +97,7 @@ class PaymentService:
         if amount_cents <= 0:
             raise ValueError("refund amount must be positive")
 
-        # Refundable balance is what the customer is still owed, NOT the
-        # merchant's net. The processing fee is a merchant cost and must not
-        # reduce what can be returned to the customer (INC-4471).
-        available_cents = payment.amount_cents - payment.total_refunded_cents
+        available_cents = payment.net_cents
         if amount_cents > available_cents:
             raise RefundExceedsBalanceError(
                 payment.id, amount_cents, available_cents
